@@ -49,6 +49,8 @@ public static partial class Strings
         ["Search categories"] = "Szukaj kategorii",
         ["No category matches “{0}”."] = "Żadna kategoria nie pasuje do „{0}”.",
         ["Starts"] = "Start",
+        ["Next record"] = "Następna operacja",
+        ["Today or later. Records already added stay as they are; the following ones move with it."] = "Dziś lub później. Dodane operacje zostają bez zmian, kolejne przesuwają się razem z nią.",
         ["Fixed once records were added. To start on another day, create a new rule."] = "Nie można zmienić po dodaniu operacji. Aby zacząć w innym dniu, utwórz nową regułę.",
         ["Date"] = "Data",
         ["Repeat"] = "Powtarzaj",
@@ -58,6 +60,10 @@ public static partial class Strings
         ["New tag name"] = "Nazwa nowego tagu",
         ["Add"] = "Dodaj",
         ["Cancel new tag"] = "Anuluj nowy tag",
+        ["New category"] = "Nowa kategoria",
+        ["Category name"] = "Nazwa kategorii",
+        ["New category name"] = "Nazwa nowej kategorii",
+        ["Cancel new category"] = "Anuluj nową kategorię",
         ["More"] = "Więcej",
         ["Status of this record"] = "Status tej operacji",
         ["Status"] = "Status",
@@ -87,6 +93,7 @@ public static partial class Strings
         ["Pending – happened, waiting for your ✓ (counts in balances)"] = "Oczekująca – zdarzyła się, czeka na Twoje ✓ (liczy się w saldach)",
         ["Planned – not counted yet, shown as a forecast"] = "Zaplanowana – jeszcze się nie liczy, widoczna w prognozie",
         ["Couldn't add the tag."] = "Nie udało się dodać tagu.",
+        ["Couldn't add the category."] = "Nie udało się dodać kategorii.",
 
         // RepeatFields
         ["Every"] = "Co",
@@ -104,6 +111,7 @@ public static partial class Strings
         ["Next records are added as"] = "Kolejne operacje są dodawane jako",
         ["Completed (counted right away)"] = "Zrealizowane (liczą się od razu)",
         ["Pending (wait for my ✓ on Home)"] = "Oczekujące (czekają na moje ✓ na Starcie)",
+        ["Planned (not in balance or budget until confirmed)"] = "Planowane (poza saldem i budżetem do potwierdzenia)",
 
         // PlannedChoice
         ["Planned record"] = "Zaplanowana operacja|{0} zaplanowane operacje|{0} zaplanowanych operacji",
@@ -129,6 +137,7 @@ public static partial class Strings
 
         // RepeatModel: effect
         ["pending (to confirm)"] = "oczekująca (do potwierdzenia)",
+        ["planned (not in balance or budget)"] = "planowana (poza saldem i budżetem)",
         ["completed"] = "zrealizowana",
         ["pending"] = "oczekująca",
         ["planned"] = "zaplanowana",

@@ -9,6 +9,7 @@ using BM2.Server.Features.Templates;
 using BM2.Server.Features.Wallets;
 using BM2.Server.Infrastructure;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.EntityFrameworkCore;
 
 namespace BM2.Server.Features.Dashboard;
 
@@ -35,7 +36,9 @@ internal static class GetDashboard
         var templates =(await ListTemplates.LoadAsync(current, db, ct)).Where(t => t.IsPinned).ToList();
         var budgets = await BudgetEndpoints.LoadAsync(current, db, day, ct);
         var recurring = await RecurringEndpoints.LoadAsync(current, db, ct);
-        var recent = await ListRecords.LatestAsync(db, RecordQueries.Filtered(db, current, new RecordFilter())!, 5, ct);
+        // The last 10, or all of today's when there are more (up to 50).
+        var todayCount = await RecordQueries.Filtered(db, current, new RecordFilter { From = day, To = day.AddDays(1) })!.CountAsync(ct);
+        var recent = await ListRecords.LatestAsync(db, RecordQueries.Filtered(db, current, new RecordFilter())!, Math.Clamp(todayCount, 10, 50), ct);
 
         var pins = await PinnedChartEndpoints.LoadAsync(current, user, db, ct);
 

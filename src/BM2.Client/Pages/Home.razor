@@ -312,7 +312,12 @@
                 <div><dt>@Tr("Repeats")</dt><dd>@RecurringText.Describe(rule.Schedule)</dd></div>
                 <div>
                     <dt>@Tr("Status")</dt>
-                    <dd>@(rule.Mode == RecurringMode.Confirm ? Tr("Added as pending, waiting for your ✓") : Tr("Added automatically as completed"))</dd>
+                    <dd>@(rule.Mode switch
+                    {
+                        RecurringMode.Confirm => Tr("Added as pending, waiting for your ✓"),
+                        RecurringMode.Planned => Tr("Added as planned, not in balance or budget until confirmed"),
+                        _ => Tr("Added automatically as completed"),
+                    })</dd>
                 </div>
                 @if (r.Type == RecordType.Transfer)
                 {
@@ -387,7 +392,7 @@
             return;
         }
 
-        var until = DateOnly.FromDateTime(DateTime.Now).AddDays(30);
+        var until = DateOnly.FromDateTime(DateTime.Now).AddDays(7);
         _upcoming = data.Recurring
             .SelectMany(r => RecurringText.Upcoming(r, until).Select(o => (r, o.Index, o.Date)))
             .OrderBy(o => o.Date)

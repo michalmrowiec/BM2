@@ -25,7 +25,7 @@ public sealed class RepeatModel
 
     public int? Count { get; set; } = 12;
 
-    public bool Confirm { get; set; }
+    public RecurringMode Mode { get; set; } = RecurringMode.Auto;
 
     public bool IsPaused { get; set; }
 
@@ -36,7 +36,7 @@ public sealed class RepeatModel
         End = rule.Schedule.End,
         EndDate = rule.Schedule.EndDate,
         Count = rule.Schedule.Count ?? 12,
-        Confirm = rule.Mode == RecurringMode.Confirm,
+        Mode = rule.Mode,
         IsPaused = rule.IsPaused,
     };
 
@@ -49,7 +49,7 @@ public sealed class RepeatModel
         End == RecurrenceEnd.AfterCount ? Count : null);
 
     public SaveRecurringRuleRequest ToRequest(SaveRecordRequest record, Guid? fromRecordId) => new(
-        record, ToSchedule(record.OccurredOn), Confirm ? RecurringMode.Confirm : RecurringMode.Auto, IsPaused, fromRecordId);
+        record, ToSchedule(record.OccurredOn), Mode, IsPaused, fromRecordId);
 
     public string Describe(DateOnly start) => RecurringText.Describe(ToSchedule(start));
 
@@ -58,11 +58,17 @@ public sealed class RepeatModel
         DateOnly start, RecordStatus? firstStatus, bool firstExists, RecurringRuleItem? existing, DateOnly today)
     {
         var schedule = ToSchedule(start);
-        var status = Confirm ? Tr("pending (to confirm)") : Tr("completed");
+        var status = Mode switch
+        {
+            RecurringMode.Confirm => Tr("pending (to confirm)"),
+            RecurringMode.Planned => Tr("planned (not in balance or budget)"),
+            _ => Tr("completed"),
+        };
         int first;
         if (existing is not null)
         {
-            first = schedule.FirstIndexOnOrAfter(existing.NextDate ?? today);
+            // Like the server: a new start keeps the next occurrence's number and moves its date.
+            first = start != existing.Schedule.StartDate ? existing.NextIndex : schedule.FirstIndexOnOrAfter(existing.NextDate ?? today);
             yield return Plural(
                 existing.RecordCount,
                 "{0} record was already added; when saving you choose whether it changes too.",

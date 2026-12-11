@@ -1,6 +1,7 @@
 using BM2.Contracts.Common;
 using BM2.Contracts.Records;
 using BM2.Contracts.Recurring;
+using BM2.Domain.Common;
 using BM2.Domain.Records;
 
 namespace BM2.Domain.Recurring;
@@ -91,18 +92,45 @@ public sealed class RecurringRule
         return rule;
     }
 
+    /// <summary>
+    /// A new start on a rule that already added records moves only the next ones (their numbers stay); the next one
+    /// can't fall before today or on or before the last one added.
+    /// </summary>
+    public Error? CheckMove(RecurrenceSchedule schedule, DateOnly today)
+    {
+        if (NextIndex == 0 || schedule.StartDate == StartDate)
+        {
+            return null;
+        }
+
+        var next = schedule.DateOf(NextIndex);
+        return next < today || next <= Schedule.DateOf(NextIndex - 1)
+            ? Error.Conflict("The next record must be today or later, after the last one added.")
+            : null;
+    }
+
     /// <summary>Changes apply to occurrences not added yet; resuming skips what was missed while paused.</summary>
     public void Update(SaveRecurringRuleRequest request, DateOnly today)
     {
         var covered = Schedule.DateOf(NextIndex);
         var resumed = IsPaused && !request.IsPaused;
+        var moved = NextIndex > 0 && request.Schedule.StartDate != StartDate;
         Apply(request);
+        if (moved)
+        {
+            covered = Schedule.DateOf(NextIndex);
+        }
+
         MoveTo(Schedule.FirstIndexOnOrAfter(resumed ? Max(covered, today) : covered));
     }
 
     /// <summary>The record for occurrence <see cref="NextIndex"/>.</summary>
-    public RecordDraft NextDraft() =>
-        DraftFor(NextIndex, NextDate!.Value, Mode == RecurringMode.Confirm ? RecordStatus.Pending : RecordStatus.Completed);
+    public RecordDraft NextDraft() => DraftFor(NextIndex, NextDate!.Value, Mode switch
+    {
+        RecurringMode.Confirm => RecordStatus.Pending,
+        RecurringMode.Planned => RecordStatus.Planned,
+        _ => RecordStatus.Completed,
+    });
 
     /// <summary>The record for occurrence <paramref name="index"/>; installments get " k/N" after the name.</summary>
     public RecordDraft DraftFor(int index, DateOnly date, RecordStatus status)

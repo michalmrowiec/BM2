@@ -116,11 +116,13 @@ function keepComboboxEnter(event) {
     }
 }
 
-// Amount fields (data-money="<decimals>"): digits, one "," or "." separator, at most <decimals> places.
+// Amount fields (data-money="<decimals>"): numbers with one "," or "." separator and at most <decimals> places,
+// or simple arithmetic of them (42x4, 1923-234) that the field works out when left.
 function moneyRules(input) {
     const decimals = Number(input.dataset.money) || 0;
     const sign = input.hasAttribute("data-money-negative") ? "-?" : "";
-    return { decimals, pattern: new RegExp(`^${sign}\\d*([.,]\\d{0,${decimals}})?$`) };
+    const number = `\\d*([.,]\\d{0,${decimals}})?`;
+    return { decimals, pattern: new RegExp(`^${sign}${number}([-+*/x×÷]${number})*$`, "i") };
 }
 
 // Typed characters that would break the format never land, so the caret does not jump.

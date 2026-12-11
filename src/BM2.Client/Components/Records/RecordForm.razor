@@ -100,6 +100,26 @@
                         <Icon Name="search" /> @Tr("All {0}", CategoryOptions.Count)
                     </button>
                 }
+                @if (CanManageCategories)
+                {
+                    @if (_newCategory is null)
+                    {
+                        <button type="button" class="chip chip--add" @onclick="OpenNewCategory">
+                            <Icon Name="plus" /> @Tr("New category")
+                        </button>
+                    }
+                    else
+                    {
+                        @* form="" detaches the input from the record form, so Enter adds the category instead of saving. *@
+                        <span class="new-tag">
+                            <input class="field__control new-tag__input" form="record-new-category" value="@_newCategory" placeholder="@Tr("Category name")"
+                                   aria-label="@Tr("New category name")" maxlength="50" autocomplete="off" @ref="_newCategoryInput"
+                                   @oninput="e => _newCategory = e.Value?.ToString()" @onkeydown="OnNewCategoryKeyDown" />
+                            <button type="button" class="btn btn-secondary btn-sm" disabled="@_creatingCategory" @onclick="CreateCategoryAsync">@Tr("Add")</button>
+                            <button type="button" class="icon-button" aria-label="@Tr("Cancel new category")" @onclick="() => _newCategory = null"><Icon Name="close" /></button>
+                        </span>
+                    }
+                }
             </ChipGroup>
             <FieldMessages Error="@ErrorFor(nameof(FormModel.CategoryId))" ErrorId="record-category-error" HintId="record-category-hint" />
         </div>
@@ -144,9 +164,15 @@
     {
         @* A template has no date, schedule or status; the record gets them when the template is used. *@
     }
-    else if (Rule is { RecordCount: > 0 })
+    else if (Rule is { NextIndex: > 0, NextDate: not null })
     {
-        @* Moving the start would renumber and shift dates of records already added, so it is fixed. *@
+        @* Records already added stay; picking the next date moves the start, so the following ones keep the new day. *@
+        <DateField id="record-next" Label="@Tr("Next record")" @bind-Value="NextOn" Shortcuts="false"
+                   Hint="@Tr("Today or later. Records already added stay as they are; the following ones move with it.")" />
+    }
+    else if (Rule is { NextIndex: > 0 })
+    {
+        @* An ended rule has no next record to move. *@
         <div class="field">
             <span class="field__label">@Tr("Starts")</span>
             <p class="field__static">@_model.OccurredOn.ToString("d MMM yyyy")</p>
@@ -176,7 +202,7 @@
                       FirstExists="true" />
     }
 
-    @if (TagOptions.Count > 0 || CanCreateTags)
+    @if (TagOptions.Count > 0 || CanManageCategories)
     {
         <div class="field">
             <span class="field__label" id="record-tags-label">@Tr("Tags")</span>
@@ -189,7 +215,7 @@
                         #@tag.Name
                     </button>
                 }
-                @if (CanCreateTags)
+                @if (CanManageCategories)
                 {
                     @if (_newTag is null)
                     {
@@ -344,6 +370,11 @@
     private bool _creatingTag;
     private bool _focusNewTag;
     private ElementReference _newTagInput;
+    private readonly List<CategoryItem> _createdCategories = [];
+    private string? _newCategory;
+    private bool _creatingCategory;
+    private bool _focusNewCategory;
+    private ElementReference _newCategoryInput;
 
     [Parameter, EditorRequired] public WalletSnapshot Wallet { get; set; } = null!;
 
@@ -388,7 +419,18 @@
 
     private bool NeedsTransferAmount => TargetCurrency is not null && TargetCurrency != AccountCurrency;
 
-    private bool CanCreateTags => Wallet.Permissions.ManageCategories;
+    private bool CanManageCategories => Wallet.Permissions.ManageCategories;
+
+    // The next occurrence of a rule with added records; a past date becomes today.
+    private DateOnly NextOn
+    {
+        get => _repeat.ToSchedule(_model.OccurredOn).DateOf(Rule!.NextIndex);
+        set
+        {
+            var today = DateOnly.FromDateTime(DateTime.Now);
+            _model.OccurredOn = _repeat.ToSchedule(_model.OccurredOn).StartFor(Rule!.NextIndex, value < today ? today : value);
+        }
+    }
 
     private IReadOnlyList<(Guid Value, string Label)> AccountOptions => Wallet.Accounts
         .Where(a => a.CanWrite && (!a.IsArchived || a.Id == Initial?.AccountId))
@@ -401,7 +443,11 @@
         .ToList();
 
     // Most used in the wallet first, then by name. Refunds take expense categories.
-    private IReadOnlyList<(Guid Value, string Label)> CategoryOptions => Wallet.Categories
+    // Categories added here show before the wallet snapshot is refreshed.
+    private IEnumerable<CategoryItem> Categories =>
+        Wallet.Categories.Concat(_createdCategories.Where(c => Wallet.Categories.All(w => w.Id != c.Id)));
+
+    private IReadOnlyList<(Guid Value, string Label)> CategoryOptions => Categories
         .Where(c => c.Type == (_model.Type == RecordType.Income && !_model.Refund ? CategoryType.Income : CategoryType.Expense)
             && (!c.IsArchived || c.Id == Initial?.CategoryId))
         .OrderBy(c => Rank(Suggestions?.CategoryIds, c.Id)).ThenBy(c => c.Name)
@@ -524,7 +570,7 @@
 
     private AccountItem? FindAccount(Guid? id) => Wallet.Accounts.FirstOrDefault(a => a.Id == id);
 
-    private CategoryItem? FindCategory(Guid? id) => id is null ? null : Wallet.Categories.FirstOrDefault(c => c.Id == id);
+    private CategoryItem? FindCategory(Guid? id) => id is null ? null : Categories.FirstOrDefault(c => c.Id == id);
 
     private string? ErrorFor(string field)
     {
@@ -550,7 +596,12 @@
     }
 
     // The next records default to the status picked for this one; the user can still change them separately.
-    private void SyncRepeatMode() => _repeat.Confirm = _model.Status == RecordStatus.Pending;
+    private void SyncRepeatMode() => _repeat.Mode = _model.Status switch
+    {
+        RecordStatus.Pending => RecurringMode.Confirm,
+        RecordStatus.Planned => RecurringMode.Planned,
+        _ => RecurringMode.Auto,
+    };
 
     private void OnTypeChanged(RecordType type)
     {
@@ -733,6 +784,12 @@
             _focusNewTag = false;
             await _newTagInput.FocusAsync();
         }
+
+        if (_focusNewCategory && _newCategory is not null)
+        {
+            _focusNewCategory = false;
+            await _newCategoryInput.FocusAsync();
+        }
     }
 
     private async Task OnNewTagKeyDown(KeyboardEventArgs e)
@@ -744,6 +801,57 @@
         else if (e.Key == "Escape")
         {
             _newTag = null;
+        }
+    }
+
+    private void OpenNewCategory()
+    {
+        _newCategory = string.Empty;
+        _focusNewCategory = true;
+    }
+
+    private async Task OnNewCategoryKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await CreateCategoryAsync();
+        }
+        else if (e.Key == "Escape")
+        {
+            _newCategory = null;
+        }
+    }
+
+    private async Task CreateCategoryAsync()
+    {
+        var name = _newCategory?.Trim();
+        if (string.IsNullOrEmpty(name) || _creatingCategory)
+        {
+            _newCategory = null;
+            return;
+        }
+
+        var existing = CategoryOptions.FirstOrDefault(c => string.Equals(c.Label, name, StringComparison.OrdinalIgnoreCase));
+        if (existing.Label is not null)
+        {
+            _newCategory = null;
+            PickCategory(existing.Value);
+            return;
+        }
+
+        var type = _model.Type == RecordType.Income && !_model.Refund ? CategoryType.Income : CategoryType.Expense;
+        _creatingCategory = true;
+        var result = await Api.PostAsync<CategoryItem>($"api/wallets/{Wallet.Id}/categories", new CreateCategoryRequest(name, type));
+        _creatingCategory = false;
+        if (result.Ok)
+        {
+            _createdCategories.Add(result.Value!);
+            _newCategory = null;
+            PickCategory(result.Value!.Id);
+        }
+        else
+        {
+            Toasts.Show(result.Problem!.Detail ?? Tr("Couldn't add the category."), ToastKind.Error);
         }
     }
 

@@ -54,6 +54,7 @@ public static partial class Strings
         ["Choose an active account and income category in the other wallet."] = "Wybierz aktywne konto i kategorię przychodu w drugim portfelu.",
         ["A wallet can have up to {0} recurring rules. Delete ones you no longer need."] = "Portfel może mieć maksymalnie {0} reguł cyklicznych. Usuń te, których już nie potrzebujesz.",
         ["Start at most {0} years back."] = "Zacznij najwyżej {0} lat wstecz.",
+        ["The next record must be today or later, after the last one added."] = "Następna operacja musi być dziś lub później, po ostatnio dodanej.",
         ["This wallet has reached the limit of {0} records. Delete old records to add new ones."] = "Ten portfel osiągnął limit {0} operacji. Usuń stare operacje, aby dodać nowe.",
         ["Not found."] = "Nie znaleziono.",
         ["You don't have permission to do this."] = "Nie masz uprawnień do tej czynności.",

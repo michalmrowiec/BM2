@@ -76,7 +76,10 @@ Aktualizuj ten plik, gdy zapadnie nowa decyzja dotycząca konwencji.
   lista `yyyy-MM` od najnowszych, zakres od–do). Eksport bierze zawsze dokładnie bieżący widok.
 - **Cykliczne:** `RecurringRule` pamięta `NextIndex`/`NextDate`; `RecurringCatchUp` (wołany w `GetWallet`) dodaje
   wystąpienia do dzisiaj, przyszłych rekordów nie tworzymy. Idempotencja przez unikalny indeks
-  (`RecurringRuleId`, `OccurrenceDate`) – konflikt oznacza „już zrobione”.
+  (`RecurringRuleId`, `OccurrenceDate`) – konflikt oznacza „już zrobione”. `RecurringMode`: `Auto` (Completed),
+  `Confirm` (Pending), `Planned`. Reguła z dodanymi rekordami: w edytorze „Next record” (dziś lub później) zamiast
+  startu – klient przelicza start (`RecurrenceSchedule.StartFor`), serwer zostawia `NextIndex` (numery rat bez zmian),
+  dodane rekordy zostają; `RecurringRule.CheckMove` odrzuca datę przed dziś lub ≤ ostatniego dodanego.
 - **Zwroty:** przychód z kategorią wydatku = zwrot tej kategorii (domena dopuszcza, wydatek z kategorią przychodu
   nie). Statystyki, budżety, średnia w prognozie, podsumowanie listy i filtr `type` liczą go jako ujemny wydatek
   (filtr `Expense` obejmuje zwroty, `Income` ich nie obejmuje); wydatek netto może wyjść ujemny. Saldo konta bez zmian.

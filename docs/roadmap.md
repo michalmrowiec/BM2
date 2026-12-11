@@ -52,6 +52,7 @@ Konwencje i opis funkcji: [AGENTS.md](../AGENTS.md). Wdrożenie: [deploy-webio.m
 - Kurs waluty: podpowiedź z API NBP (kwota w walucie transakcji + kurs już są).
 - Inwestycje: pozycje (ticker, ilość), ceny z API.
 - Budżet tagu (raport tagu już jest).
+- Home: horyzont „Upcoming” konfigurowalny per portfel (teraz stałe 7 dni).
 - Cykliczne: „dziś” liczone wg strefy użytkownika zamiast UTC; po pauzie brak dorabiania wystąpień (świadome).
 - Import wyciągów bankowych (CSV), powiadomienia o nadchodzących płatnościach.
 - Publiczna rejestracja (RODO, plany, płatności).

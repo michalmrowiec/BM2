@@ -41,10 +41,11 @@
     <div class="field">
         <label class="field__label" for="repeat-mode">@Tr("Next records are added as")</label>
         <div class="field__select">
-            <select id="repeat-mode" class="field__control" value="@(Model.Confirm ? "pending" : "completed")"
+            <select id="repeat-mode" class="field__control" value="@Model.Mode"
                     @onchange="SetMode">
-                <option value="completed">@Tr("Completed (counted right away)")</option>
-                <option value="pending">@Tr("Pending (wait for my ✓ on Home)")</option>
+                <option value="@RecurringMode.Auto">@Tr("Completed (counted right away)")</option>
+                <option value="@RecurringMode.Confirm">@Tr("Pending (wait for my ✓ on Home)")</option>
+                <option value="@RecurringMode.Planned">@Tr("Planned (not in balance or budget until confirmed)")</option>
             </select>
             <Icon Name="chevron-down" Class="field__select-icon" />
         </div>
@@ -102,7 +103,7 @@
     /// <summary>The rule being edited.</summary>
     [Parameter] public RecurringRuleItem? Existing { get; set; }
 
-    private void SetMode(ChangeEventArgs e) => Model.Confirm = e.Value?.ToString() == "pending";
+    private void SetMode(ChangeEventArgs e) => Model.Mode = Enum.Parse<RecurringMode>(e.Value?.ToString() ?? nameof(RecurringMode.Auto));
 
     private static int ParseInt(object? value, int fallback) =>
         int.TryParse(value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) && n > 0 ? n : fallback;

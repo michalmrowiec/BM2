@@ -72,6 +72,8 @@
             return false;
         }
 
+        // A worked-out sum like 10/3 is rounded to the field's places.
+        result = result is { } v ? Math.Round(v, Decimals, MidpointRounding.AwayFromZero) : null;
         validationErrorMessage = null;
         return true;
     }

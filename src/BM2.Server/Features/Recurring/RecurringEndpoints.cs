@@ -105,7 +105,14 @@ public static class RecurringEndpoints
             return Error.Forbidden().ToProblem();
         }
 
-        if (await CheckAsync(db, current.Access, request, currentUser.UserId, time, rule.StartDate, ct) is { } error)
+        if (rule.CheckMove(request.Schedule, Today(time)) is { } moveError)
+        {
+            return moveError.ToProblem();
+        }
+
+        // Moving the start of a rule with added records only moves the next ones (checked above), so no years-back limit.
+        var savedStart = rule.NextIndex > 0 ? request.Schedule.StartDate : rule.StartDate;
+        if (await CheckAsync(db, current.Access, request, currentUser.UserId, time, savedStart, ct) is { } error)
         {
             return error.ToProblem();
         }

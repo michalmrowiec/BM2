@@ -11,6 +11,7 @@ public static partial class Strings
         ["A wallet holds your accounts and records. You can share it with family later."] = "Portfel zawiera Twoje konta i operacje. Później możesz udostępnić go rodzinie.",
         ["Total balance"] = "Łączne saldo",
         ["Added as pending, waiting for your ✓"] = "Doda się jako oczekująca, czeka na Twój ✓",
+        ["Added as planned, not in balance or budget until confirmed"] = "Doda się jako planowana, poza saldem i budżetem do potwierdzenia",
         ["Added automatically as completed"] = "Doda się sama jako zrealizowana",
         ["Not added yet: the record appears on its date."] = "Jeszcze nie dodana: operacja pojawi się w tym dniu.",
         ["Cash"] = "Gotówka",

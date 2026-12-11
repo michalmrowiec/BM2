@@ -18,11 +18,12 @@ public enum RecurrenceEnd
     AfterCount = 3,
 }
 
-/// <summary>Auto adds completed records; Confirm adds pending ones to approve.</summary>
+/// <summary>Auto adds completed records; Confirm adds pending ones to approve; Planned adds planned ones (not in balance or budget).</summary>
 public enum RecurringMode
 {
     Auto = 1,
     Confirm = 2,
+    Planned = 3,
 }
 
 /// <summary>
@@ -45,6 +46,16 @@ public sealed record RecurrenceSchedule(
         RecurrenceFrequency.Weekly => StartDate.AddDays(index * Interval * 7),
         RecurrenceFrequency.Monthly => StartDate.AddMonths(index * Interval),
         _ => StartDate.AddYears(index * Interval),
+    };
+
+    /// <summary>The start that puts occurrence <paramref name="index"/> on <paramref name="date"/>; a month end may
+    /// land a few days earlier (the 31st from a February start is the 28th).</summary>
+    public DateOnly StartFor(int index, DateOnly date) => Frequency switch
+    {
+        RecurrenceFrequency.Daily => date.AddDays(-index * Interval),
+        RecurrenceFrequency.Weekly => date.AddDays(-index * Interval * 7),
+        RecurrenceFrequency.Monthly => date.AddMonths(-index * Interval),
+        _ => date.AddYears(-index * Interval),
     };
 
     /// <summary>The date of occurrence <paramref name="index"/>, or null after the end.</summary>
