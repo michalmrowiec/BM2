@@ -789,3 +789,6 @@ fabric.properties
 
 # Agent workspaces
 .superpowers/
+
+# Production settings hold the database password; they live only on the server
+appsettings.Production.json
