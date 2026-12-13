@@ -16,25 +16,7 @@ public static class AmountParser
             return true;
         }
 
-        // Simple arithmetic (42x4, 1923-234): split at operators that follow a number; a leading minus stays a sign.
-        var terms = new List<(char Op, string Number)>();
-        var op = '+';
-        var token = new StringBuilder();
-        foreach (var c in text)
-        {
-            if (c is '+' or '-' or '*' or '/' or 'x' or 'X' or '×' or '÷' && token.ToString().Any(char.IsAsciiDigit))
-            {
-                terms.Add((op, token.ToString()));
-                op = c;
-                token.Clear();
-            }
-            else
-            {
-                token.Append(c);
-            }
-        }
-
-        terms.Add((op, token.ToString()));
+        var terms = Split(text);
         if (terms.Count == 1)
         {
             return TryParseNumber(text, culture, out value, out decimals);
@@ -69,6 +51,45 @@ public static class AmountParser
         {
             return false;
         }
+    }
+
+    /// <summary>The typed arithmetic for display ("42x4" → "42 × 4"), or null for a plain number.</summary>
+    public static string? Describe(string? text)
+    {
+        var terms = Split(text ?? "");
+        return terms.Count == 1 ? null : string.Concat(terms.Select((t, i) => (i == 0 ? "" : $" {Symbol(t.Op)} ") + t.Number.Trim().Replace('-', '−')));
+    }
+
+    private static char Symbol(char op) => op switch
+    {
+        '-' => '−',
+        '+' => '+',
+        '/' or '÷' => '÷',
+        _ => '×',
+    };
+
+    // Simple arithmetic (42x4, 1923-234): split at operators that follow a number; a leading minus stays a sign.
+    private static List<(char Op, string Number)> Split(string text)
+    {
+        var terms = new List<(char Op, string Number)>();
+        var op = '+';
+        var token = new StringBuilder();
+        foreach (var c in text)
+        {
+            if (c is '+' or '-' or '*' or '/' or 'x' or 'X' or '×' or '÷' && token.ToString().Any(char.IsAsciiDigit))
+            {
+                terms.Add((op, token.ToString()));
+                op = c;
+                token.Clear();
+            }
+            else
+            {
+                token.Append(c);
+            }
+        }
+
+        terms.Add((op, token.ToString()));
+        return terms;
     }
 
     private static bool TryParseNumber(string text, CultureInfo culture, out decimal? value, out int decimals)

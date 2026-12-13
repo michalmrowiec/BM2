@@ -937,6 +937,7 @@ button.list-row:hover { background: var(--wash); }
 
 /* Money input */
 .money-input {
+    container: money / inline-size;
     position: relative;
     display: flex;
     align-items: center;
@@ -951,6 +952,73 @@ button.list-row:hover { background: var(--wash); }
     font-weight: 600;
     pointer-events: none;
 }
+
+/* Operators sit in the label row, so showing them never moves the fields below. */
+.money-input__ops {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + var(--space-1));
+    display: flex;
+    gap: var(--space-1);
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(0.25rem);
+    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease), visibility var(--dur);
+}
+
+.money-input:focus-within .money-input__ops {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+}
+
+.money-input__ops button {
+    width: 2.5rem;
+    height: 2.25rem;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius);
+    background: var(--sheet);
+    color: var(--ink);
+    font: 600 var(--text-m) / 1 var(--font-ui, inherit);
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.money-input__ops button:active { background: var(--wash); }
+
+/* The arithmetic behind the amount: above the number in the large field, in the label row elsewhere. */
+.money-input__sum {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + var(--space-1));
+    max-width: 60%;
+    overflow: hidden;
+    color: var(--ink-muted);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    animation: sum-lift 320ms var(--ease-out) both;
+}
+
+.field--large .money-input__sum {
+    top: 0.6rem;
+    right: auto;
+    bottom: auto;
+    left: calc(var(--space-4) + 1px);
+    max-width: calc(100% - 5.5rem);
+}
+
+.money-input:focus-within .money-input__sum { visibility: hidden; }
+
+/* Side-by-side fields have no room next to their label. */
+@container money (max-width: 16rem) {
+    .money-input__ops,
+    .money-input__sum { display: none; }
+}
+
+.field--large .money-input__control { transition: border-color var(--dur) var(--ease), padding var(--dur) var(--ease); }
+.field--large .money-input--sum:not(:focus-within) .money-input__control { padding-top: 1.1rem; }
 
 .field--large .money-input__control {
     min-height: 4.5rem;

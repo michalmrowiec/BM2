@@ -45,6 +45,14 @@
     animation: ink-stroke 700ms 650ms var(--ease-out) forwards;
 }
 
+/* The typed arithmetic lifts off the amount it was worked out to. */
+@keyframes sum-lift {
+    from {
+        opacity: 0;
+        transform: translateY(0.9rem);
+    }
+}
+
 @keyframes ink-bleed {
     from {
         opacity: 0;

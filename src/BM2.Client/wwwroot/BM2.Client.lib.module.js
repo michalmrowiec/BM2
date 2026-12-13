@@ -16,6 +16,8 @@ export function afterWebStarted() {
 export function afterWebAssemblyStarted() {
     document.addEventListener("beforeinput", blockInvalidMoney);
     document.addEventListener("input", cleanMoney);
+    document.addEventListener("mousedown", keepMoneyFocus);
+    document.addEventListener("click", insertMoneyOperator);
     document.addEventListener("keydown", keepComboboxEnter);
     document.addEventListener("click", slideOnClick, true);
     watchMarquees();
@@ -138,6 +140,33 @@ function blockInvalidMoney(event) {
     if (event.data.length === 1 && !moneyRules(input).pattern.test(next)) {
         event.preventDefault();
     }
+}
+
+// Operator buttons by an amount field: a tap keeps the field focused (and the phone keyboard open).
+function keepMoneyFocus(event) {
+    if (event.target instanceof Element && event.target.closest(".money-input__ops")) {
+        event.preventDefault();
+    }
+}
+
+// Adds the operator at the caret: after the number when it is all selected, in place of an operator just typed.
+function insertMoneyOperator(event) {
+    const button = event.target instanceof Element ? event.target.closest("[data-money-op]") : null;
+    const input = button?.closest(".money-input").querySelector("input");
+    if (!input) {
+        return;
+    }
+
+    input.focus();
+    const end = input.selectionEnd;
+    const before = input.value.slice(0, end).replace(/[-+*/x×÷]$/i, "");
+    if (!/\d/.test(before)) {
+        return;
+    }
+
+    // execCommand counts as typing, so leaving the field still fires "change".
+    input.setSelectionRange(before.length, end);
+    document.execCommand("insertText", false, button.dataset.moneyOp);
 }
 
 // Fallback for what beforeinput cannot stop (pastes, Android composition): "1 234,567" becomes "1234,56".

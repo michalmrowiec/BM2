@@ -11,11 +11,22 @@
             <span class="sr-only">(@CurrencyLabel.Of(Currency))</span>
         }
     </label>
-    <div class="money-input">
+    <div class="money-input @(Sum is null ? null : "money-input--sum")">
         <input @ref="_input" @attributes="AdditionalAttributes" id="@FieldId" class="field__control money-input__control num"
                type="text" inputmode="decimal" autocomplete="off" @bind="CurrentValueAsString"
                data-money="@Decimals" data-money-negative="@(AllowNegative ? "" : null)"
-               aria-invalid="@AriaInvalid" aria-describedby="@DescribedBy" />
+               aria-invalid="@AriaInvalid" aria-describedby="@(Sum is null ? DescribedBy : $"{SumId} {DescribedBy}")" />
+        @if (Sum is not null)
+        {
+            <span class="money-input__sum" id="@SumId">@Sum =</span>
+        }
+        @* Phone number pads have no operators. Shown while the field is focused; taps handled in BM2.Client.lib.module.js. *@
+        <div class="money-input__ops" role="group" aria-label="@Tr("Calculate")">
+            <button type="button" tabindex="-1" data-money-op="+" aria-label="@Tr("Plus")">+</button>
+            <button type="button" tabindex="-1" data-money-op="-" aria-label="@Tr("Minus")">−</button>
+            <button type="button" tabindex="-1" data-money-op="×" aria-label="@Tr("Times")">×</button>
+            <button type="button" tabindex="-1" data-money-op="÷" aria-label="@Tr("Divided by")">÷</button>
+        </div>
         @if (Currency is not null)
         {
             <span class="money-input__currency" aria-hidden="true">@CurrencyLabel.Of(Currency)</span>
@@ -26,6 +37,13 @@
 
 @code {
     private ElementReference _input;
+
+    // The arithmetic behind the value; gone once the value changes in any other way.
+    private (string Text, decimal Value)? _sum;
+
+    private string? Sum => _sum is { } sum && sum.Value == CurrentValue ? sum.Text : null;
+
+    private string SumId => FieldId + "-sum";
 
     [Parameter] public string? Currency { get; set; }
 
@@ -78,6 +96,11 @@
             result = null;
             validationErrorMessage = Tr("Enter 0 or more.");
             return false;
+        }
+
+        if (AmountParser.Describe(value) is { } text && result is { } total)
+        {
+            _sum = (text, total);
         }
 
         validationErrorMessage = null;
