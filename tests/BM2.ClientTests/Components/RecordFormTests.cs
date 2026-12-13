@@ -220,7 +220,7 @@ public class RecordFormTests : BunitContext
     {
         var cut = RenderForm(defaultAccount: Euro.Id);
 
-        cut.Find("label[for=record-amount]").TextContent.ShouldContain("EUR");
+        cut.Find("label[for=record-amount]").TextContent.ShouldContain("€");
     }
 
     protected override void Dispose(bool disposing)

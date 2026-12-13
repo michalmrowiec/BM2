@@ -12,7 +12,7 @@
 
 @* Quick add, edit and copy: amount, name with suggestions, then one tap per choice; repeat, currency and Save as template under "More". *@
 <EditForm EditContext="_editContext" OnValidSubmit="SubmitAsync" class="record-form">
-    <FluentValidator @ref="_validator" Validator="Validator" ToRequest="_ => BuildRequest()" />
+    <FluentValidator @ref="_validator" Validator="Validator" ToRequest="_ => RequestToValidate()" />
 
     <SegmentedControl TValue="FormKind" Options="KindOptions" Value="Kind" ValueChanged="OnKindChanged" Label="@Tr("Record type")"
                       Class="segmented--block" />
@@ -974,6 +974,17 @@
         {
             _ = WalletState.RefreshAsync();
         }
+    }
+
+    // 0 is a valid amount, so an empty field must not pass as one: -1 fails the same rule.
+    private SaveRecordRequest RequestToValidate()
+    {
+        var request = BuildRequest();
+        return request with
+        {
+            Amount = _model.Amount ?? -1,
+            AccountAmount = IsForeign ? _model.AccountAmount ?? -1 : request.AccountAmount,
+        };
     }
 
     private bool _updatePair = true;
