@@ -190,8 +190,10 @@ public class RecordTests(IntegrationFixture fixture) : IntegrationTest(fixture)
     public async Task Wrong_category_type_returns_validation_problem()
     {
         var s = await SetupAsync(MemberRole.Owner);
+        // The other way round (income with an expense category) is a refund.
+        var salary = await Data.CategoryAsync(s.Wallet, "Salary", CategoryType.Income);
 
-        var response = await s.Client.PostAsJsonAsync(s.Records, Expense(s, 1m) with { Type = RecordType.Income }, Ct);
+        var response = await s.Client.PostAsJsonAsync(s.Records, Expense(s, 1m) with { CategoryId = salary.Id }, Ct);
         var problem = await response.Content.ReadFromJsonAsync<HttpValidationProblemDetails>(Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
