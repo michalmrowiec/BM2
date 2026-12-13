@@ -14,7 +14,7 @@ public class ShellComponentTests : BunitContext
         var button = cut.Find("button");
         button.GetAttribute("type").ShouldBe("button");
         button.HasAttribute("data-theme-toggle").ShouldBeTrue();
-        button.GetAttribute("aria-label").ShouldBe("Change theme");
+        button.GetAttribute("aria-label").ShouldBe("Switch light or dark theme");
     }
 
     [Fact]
@@ -22,7 +22,7 @@ public class ShellComponentTests : BunitContext
     {
         var cut = Render<BottomNav>();
 
-        cut.FindAll("a").Select(a => a.GetAttribute("href")).ShouldBe(["", "records", "records/new", "stats", "more"]);
+        cut.FindAll("a:not(.bottom-nav__item--rail)").Select(a => a.GetAttribute("href")).ShouldBe(["", "records", "records/new", "stats", "more"]);
         cut.Find("a[href='records/new']").GetAttribute("aria-label").ShouldBe("Add record");
     }
 

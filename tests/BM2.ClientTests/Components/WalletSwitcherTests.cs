@@ -37,7 +37,7 @@ public class WalletSwitcherTests : BunitContext
         cut.FindAll(".sheet button.list-row").Single(b => b.TextContent.Contains("Family")).Click();
 
         cut.WaitForAssertion(() => cut.Find("button.wallet-switcher").TextContent.ShouldContain("Family"));
-        _api.Requests.ShouldContain($"GET api/wallets/{FamilyId}");
+        _api.Requests.ShouldContain(r => r.StartsWith($"GET api/wallets/{FamilyId}?today="));
         JSInterop.VerifyInvoke("localStorage.setItem").Arguments.ShouldBe(["bm2-wallet", FamilyId.ToString()]);
     }
 }

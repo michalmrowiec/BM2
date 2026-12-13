@@ -5,7 +5,10 @@ using System.Text.Json;
 
 namespace BM2.ClientTests.Infrastructure;
 
-/// <summary>Fake API: answers by method and path (with query) and records every request as "METHOD path".</summary>
+/// <summary>
+/// Fake API: answers by method and path (with query) and records every request as "METHOD path".
+/// A route given without a query also answers requests with one, unless another route matches exactly.
+/// </summary>
 public sealed class StubApi : HttpMessageHandler
 {
     private readonly List<(HttpMethod Method, string Path, Func<HttpRequestMessage, Task<HttpResponseMessage>> Respond)> _routes = [];
@@ -47,7 +50,13 @@ public sealed class StubApi : HttpMessageHandler
         Requests.Add(key);
         Bodies.Add((key, request.Content is null ? null : await request.Content.ReadAsStringAsync(cancellationToken)));
 
-        var route = _routes.FirstOrDefault(r => r.Method == request.Method && r.Path == path);
+        var matching = _routes.Where(r => r.Method == request.Method).ToList();
+        var route = matching.FirstOrDefault(r => r.Path == path);
+        if (route.Respond is null)
+        {
+            route = matching.FirstOrDefault(r => r.Path == path.Split('?')[0]);
+        }
+
         return route.Respond is null ? new HttpResponseMessage(HttpStatusCode.NotFound) : await route.Respond(request);
     }
 }

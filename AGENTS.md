@@ -224,9 +224,8 @@ Aktualizuj ten plik, gdy zapadnie nowa decyzja dotycząca konwencji.
 - **Dotyk i kolory:** bez `-webkit-tap-highlight-color`, focus tylko `:focus-visible` (`--focus`), wciśnięcie = tło
   `--wash`. Przyciski i ikony akcji neutralne (`--ink-muted` → `--ink`) albo w akcencie (`--vivid`/`--link`) – bez
   stałego niebieskiego; `--tag-blue` tylko jako kolor tagu wybrany przez użytkownika. `--attention` (Pending) = amber.
-- **Działania w polach kwot:** `MoneyInput` liczy proste działania (`AmountParser`) po wyjściu z pola; przy aktywnym polu
-  przyciski `+ − × ÷` w wierszu etykiety (`data-money-op`, wstawianie w `BM2.Client.lib.module.js`), po obliczeniu
-  działanie małą czcionką nad kwotą. Pola węższe niż 16rem (dwie kolumny) nie pokazują ani przycisków, ani działania.
+- **Działania w polach kwot:** `MoneyInput` liczy proste działania (`AmountParser`) po wyjściu z pola i pokazuje
+  wpisane działanie małą czcionką nad kwotą (poza polami węższymi niż 16rem). Bez przycisków `+ − × ÷` (decyzja użytkownika).
 - **Przejścia stron:** każda nawigacja w aplikacji przesuwa treść `main` przez View Transitions
   (`BM2.Client.lib.module.js` → `data-slide`, CSS w `motion.css`): między zakładkami dolnego menu w stronę zakładki,
   z podstrony do zakładki wstecz, inny link w głąb, `BackButton` i powrót po zapisie przez `window.bm2Back` wstecz.

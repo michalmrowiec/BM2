@@ -23,7 +23,7 @@ public class AmountTests : BunitContext
 
         var cut = Render<Amount>(p => p.Add(x => x.Value, 1000m).Add(x => x.Currency, "EUR"));
 
-        cut.Find(".amount").TextContent.ShouldBe("+1,000.00 EUR");
+        cut.Find(".amount").TextContent.ShouldBe("+1,000.00 €");
         cut.Find(".amount").ClassList.ShouldContain("amount--positive");
     }
 

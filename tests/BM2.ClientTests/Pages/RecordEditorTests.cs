@@ -47,7 +47,7 @@ public class RecordEditorTests : BunitContext
 
         SaveExpense(cut);
 
-        cut.WaitForAssertion(() => JSInterop.VerifyInvoke("history.back"));
+        cut.WaitForAssertion(() => JSInterop.VerifyInvoke("bm2Back"));
     }
 
     [Fact]
@@ -58,7 +58,7 @@ public class RecordEditorTests : BunitContext
         SaveExpense(cut);
 
         cut.WaitForAssertion(() => Navigation.Uri.ShouldBe("http://localhost/records"));
-        JSInterop.Invocations.ShouldNotContain(i => i.Identifier == "history.back");
+        JSInterop.Invocations.ShouldNotContain(i => i.Identifier == "bm2Back");
     }
 
     protected override void Dispose(bool disposing)

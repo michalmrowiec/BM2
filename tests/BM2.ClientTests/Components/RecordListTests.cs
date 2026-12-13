@@ -17,6 +17,8 @@ public class RecordListTests : BunitContext
 
     private readonly CultureScope _culture = new("en-US");
 
+    public RecordListTests() => this.UseBm2Client();
+
     private static WalletSnapshot Wallet(params AccountItem[] accounts) =>
         Snapshots.Owner(Guid.NewGuid(), accounts: accounts) with { Categories = [Groceries], Tags = [House] };
 
@@ -35,7 +37,8 @@ public class RecordListTests : BunitContext
         var row = cut.Find(".record-row");
         row.TextContent.ShouldContain("Groceries");
         row.TextContent.ShouldContain("−12.50 zł");
-        row.TextContent.ShouldContain("Cash · House");
+        row.QuerySelector(".record-row__where")!.TextContent.ShouldBe("Cash");
+        row.QuerySelector(".record-row__tag")!.TextContent.Trim().ShouldBe("House");
     }
 
     [Fact]
@@ -43,7 +46,7 @@ public class RecordListTests : BunitContext
     {
         var cut = RenderList(Wallet(Cash), Expense("Bakery"));
 
-        cut.Find(".record-row__title").TextContent.ShouldBe("Bakery");
+        cut.Find(".record-row__title").TextContent.Trim().ShouldBe("Bakery");
     }
 
     [Fact]
@@ -75,8 +78,8 @@ public class RecordListTests : BunitContext
         var cut = RenderList(Wallet(euro), transfer);
 
         var row = cut.Find(".record-row");
-        row.TextContent.ShouldContain("+100.00 EUR");
-        row.TextContent.ShouldContain("Transfer from Savings");
+        row.TextContent.ShouldContain("+100.00 €");
+        row.TextContent.ShouldContain("Savings → Euro");
     }
 
     [Fact]
@@ -89,7 +92,7 @@ public class RecordListTests : BunitContext
 
         var cut = RenderList(Wallet(Cash, savings), transfer);
 
-        cut.Find(".record-row").TextContent.ShouldContain("Transfer to Savings");
+        cut.Find(".record-row").TextContent.ShouldContain("Cash → Savings");
         cut.Find(".record-row").TextContent.ShouldContain("−50.00 zł");
     }
 
