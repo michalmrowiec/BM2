@@ -29,6 +29,7 @@ public static partial class Strings
         ["Owner"] = "Właściciel",
         ["Shared account"] = "Konto współdzielone",
         ["Enter a number."] = "Wpisz liczbę.",
+        ["Enter 0 or more."] = "Wpisz 0 lub więcej.",
         ["Use at most {0} decimal places."] = "Użyj najwyżej {0} miejsc po przecinku.",
         ["Enter a date like {0}."] = "Wpisz datę w formacie {0}.",
         ["Choose one of the options."] = "Wybierz jedną z opcji.",

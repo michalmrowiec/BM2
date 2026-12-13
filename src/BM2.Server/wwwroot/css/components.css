@@ -1337,6 +1337,9 @@ button.account-card {
         bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
         min-height: 3.25rem;
     }
+
+    /* A focused field scrolls clear of the sticky Save. */
+    .record-form .field__control { scroll-margin-bottom: 6rem; }
 }
 
 /* Records */

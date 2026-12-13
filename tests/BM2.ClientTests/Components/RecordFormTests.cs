@@ -54,7 +54,7 @@ public class RecordFormTests : BunitContext
     {
         var cut = RenderForm();
 
-        cut.FindAll(".chip-group--categories .chip").Select(c => c.TextContent.Trim()).ShouldBe(["Groceries", "Transport"]);
+        cut.FindAll(".chip-group--categories .chip").Select(c => c.TextContent.Trim()).ShouldBe(["Groceries", "Transport", "New category"]);
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public class RecordFormTests : BunitContext
 
         SelectType(cut, "Income");
 
-        cut.FindAll(".chip-group--categories .chip").Select(c => c.TextContent.Trim()).ShouldBe(["Salary"]);
+        cut.FindAll(".chip-group--categories .chip").Select(c => c.TextContent.Trim()).ShouldBe(["Salary", "New category"]);
         cut.FindAll(".chip-group--categories [aria-pressed=true]").ShouldBeEmpty();
     }
 

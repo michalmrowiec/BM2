@@ -48,9 +48,12 @@ public sealed record RecurrenceSchedule(
         _ => StartDate.AddYears(index * Interval),
     };
 
-    /// <summary>The start that puts occurrence <paramref name="index"/> on <paramref name="date"/>; a month end may
-    /// land a few days earlier (the 31st from a February start is the 28th).</summary>
-    public DateOnly StartFor(int index, DateOnly date) => Frequency switch
+    /// <summary>Number of the next occurrence after the start was moved: only installments keep it, others count from the new start.</summary>
+    public int MovedIndex(int index) => End == RecurrenceEnd.AfterCount ? index : 0;
+
+    /// <summary>The start that puts the next occurrence (<paramref name="index"/> so far) on <paramref name="date"/>.</summary>
+    // shortcut: an installment moved to the 29th-31st can land on an earlier day (its start month may be shorter); store an anchor day if it matters.
+    public DateOnly StartFor(int index, DateOnly date) => End != RecurrenceEnd.AfterCount ? date : Frequency switch
     {
         RecurrenceFrequency.Daily => date.AddDays(-index * Interval),
         RecurrenceFrequency.Weekly => date.AddDays(-index * Interval * 7),

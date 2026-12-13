@@ -121,8 +121,9 @@ function keepComboboxEnter(event) {
 function moneyRules(input) {
     const decimals = Number(input.dataset.money) || 0;
     const sign = input.hasAttribute("data-money-negative") ? "-?" : "";
+    const start = `^${sign}(?![-+*/x×÷])`; // no leading operator
     const number = `\\d*([.,]\\d{0,${decimals}})?`;
-    return { decimals, pattern: new RegExp(`^${sign}${number}([-+*/x×÷]${number})*$`, "i") };
+    return { decimals, pattern: new RegExp(`${start}${number}([-+*/x×÷]${number})*$`, "i") };
 }
 
 // Typed characters that would break the format never land, so the caret does not jump.
@@ -141,6 +142,7 @@ function blockInvalidMoney(event) {
 
 // Fallback for what beforeinput cannot stop (pastes, Android composition): "1 234,567" becomes "1234,56".
 // A paste keeps its last separator as the decimal one; typing keeps the first, so "12,3" + "." stays "12,3".
+// Arithmetic keeps its operators and each number is cleaned on its own: "42 x 4" becomes "42x4".
 function cleanMoney(event) {
     const input = event.target;
     if (!(input instanceof HTMLInputElement) || !input.dataset.money) {
@@ -153,17 +155,25 @@ function cleanMoney(event) {
         return;
     }
 
-    const negative = input.hasAttribute("data-money-negative") && value.trim().startsWith("-");
-    let text = value.replace(/[^\d.,]/g, "");
     const pasted = event.inputType === "insertFromPaste" || event.inputType === "insertFromDrop";
-    const at = pasted ? Math.max(text.lastIndexOf("."), text.lastIndexOf(",")) : text.search(/[.,]/);
-    if (at >= 0) {
+    const cleanNumber = text => {
+        const at = pasted ? Math.max(text.lastIndexOf("."), text.lastIndexOf(",")) : text.search(/[.,]/);
+        if (at < 0) {
+            return text;
+        }
+
         const whole = text.slice(0, at).replace(/[.,]/g, "");
-        const fraction = text.slice(at + 1).replace(/[.,]/g, "").slice(0, decimals);
-        text = whole + text[at] + fraction;
+        return whole + text[at] + text.slice(at + 1).replace(/[.,]/g, "").slice(0, decimals);
+    };
+
+    let text = value.replace(/[−–]/g, "-").replace(/[^\d.,+*/x×÷-]/gi, "");
+    const negative = input.hasAttribute("data-money-negative") && text.startsWith("-");
+    text = text.replace(/^[-+*/x×÷]+/i, "");
+    if (pasted) {
+        text = text.replace(/[-+*/x×÷]+$/i, "");
     }
 
-    const cleaned = (negative ? "-" : "") + text;
+    const cleaned = (negative ? "-" : "") + text.split(/([-+*/x×÷])/i).map(cleanNumber).join("");
     const caret = Math.min(cleaned.length, Math.max(0, (input.selectionStart ?? value.length) - (value.length - cleaned.length)));
     input.value = cleaned;
     input.setSelectionRange(caret, caret);

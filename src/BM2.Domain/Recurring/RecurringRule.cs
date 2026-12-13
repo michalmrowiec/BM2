@@ -93,32 +93,33 @@ public sealed class RecurringRule
     }
 
     /// <summary>
-    /// A new start on a rule that already added records moves only the next ones (their numbers stay); the next one
-    /// can't fall before today or on or before the last one added.
+    /// A new start on a rule that already added records moves only the next ones; the next one can't fall before today
+    /// or on or before the last one added (a repeated date would break the unique index and block catch-up).
     /// </summary>
-    public Error? CheckMove(RecurrenceSchedule schedule, DateOnly today)
+    public Error? CheckMove(RecurrenceSchedule schedule, DateOnly? lastAdded, DateOnly today)
     {
-        if (NextIndex == 0 || schedule.StartDate == StartDate)
+        if (!IsMove(schedule, lastAdded))
         {
             return null;
         }
 
-        var next = schedule.DateOf(NextIndex);
-        return next < today || next <= Schedule.DateOf(NextIndex - 1)
+        var next = schedule.DateOf(schedule.MovedIndex(NextIndex));
+        return next < today || next <= lastAdded
             ? Error.Conflict("The next record must be today or later, after the last one added.")
             : null;
     }
 
     /// <summary>Changes apply to occurrences not added yet; resuming skips what was missed while paused.</summary>
-    public void Update(SaveRecurringRuleRequest request, DateOnly today)
+    /// <param name="lastAdded">Occurrence date of the newest record this rule added, if any is left.</param>
+    public void Update(SaveRecurringRuleRequest request, DateOnly? lastAdded, DateOnly today)
     {
         var covered = Schedule.DateOf(NextIndex);
         var resumed = IsPaused && !request.IsPaused;
-        var moved = NextIndex > 0 && request.Schedule.StartDate != StartDate;
+        var moved = IsMove(request.Schedule, lastAdded);
         Apply(request);
         if (moved)
         {
-            covered = Schedule.DateOf(NextIndex);
+            covered = Schedule.DateOf(Schedule.MovedIndex(NextIndex));
         }
 
         MoveTo(Schedule.FirstIndexOnOrAfter(resumed ? Max(covered, today) : covered));
@@ -160,6 +161,9 @@ public sealed class RecurringRule
         NextIndex = index;
         NextDate = Schedule.NextDate(index);
     }
+
+    private bool IsMove(RecurrenceSchedule schedule, DateOnly? lastAdded) =>
+        (NextIndex > 0 || lastAdded is not null) && schedule.StartDate != StartDate;
 
     private static DateOnly Max(DateOnly a, DateOnly b) => a > b ? a : b;
 

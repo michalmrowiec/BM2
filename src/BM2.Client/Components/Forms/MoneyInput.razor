@@ -13,9 +13,8 @@
     </label>
     <div class="money-input">
         <input @ref="_input" @attributes="AdditionalAttributes" id="@FieldId" class="field__control money-input__control num"
-               type="text" inputmode="decimal" autocomplete="off" value="@CurrentValueAsString"
+               type="text" inputmode="decimal" autocomplete="off" @bind="CurrentValueAsString"
                data-money="@Decimals" data-money-negative="@(AllowNegative ? "" : null)"
-               @onchange="e => CurrentValueAsString = e.Value?.ToString()"
                aria-invalid="@AriaInvalid" aria-describedby="@DescribedBy" />
         @if (Currency is not null)
         {
@@ -74,6 +73,13 @@
 
         // A worked-out sum like 10/3 is rounded to the field's places.
         result = result is { } v ? Math.Round(v, Decimals, MidpointRounding.AwayFromZero) : null;
+        if (result < 0 && !AllowNegative)
+        {
+            result = null;
+            validationErrorMessage = Tr("Enter 0 or more.");
+            return false;
+        }
+
         validationErrorMessage = null;
         return true;
     }

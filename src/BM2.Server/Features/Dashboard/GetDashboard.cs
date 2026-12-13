@@ -36,9 +36,10 @@ internal static class GetDashboard
         var templates =(await ListTemplates.LoadAsync(current, db, ct)).Where(t => t.IsPinned).ToList();
         var budgets = await BudgetEndpoints.LoadAsync(current, db, day, ct);
         var recurring = await RecurringEndpoints.LoadAsync(current, db, ct);
-        // The last 10, or all of today's when there are more (up to 50).
+        // The last 10 up to today, or all of today's when there are more (up to 50).
         var todayCount = await RecordQueries.Filtered(db, current, new RecordFilter { From = day, To = day.AddDays(1) })!.CountAsync(ct);
-        var recent = await ListRecords.LatestAsync(db, RecordQueries.Filtered(db, current, new RecordFilter())!, Math.Clamp(todayCount, 10, 50), ct);
+        var recent = await ListRecords.LatestAsync(
+            db, RecordQueries.Filtered(db, current, new RecordFilter { To = day.AddDays(1) })!, Math.Clamp(todayCount, 10, 50), ct);
 
         var pins = await PinnedChartEndpoints.LoadAsync(current, user, db, ct);
 

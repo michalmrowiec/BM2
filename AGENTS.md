@@ -78,8 +78,9 @@ Aktualizuj ten plik, gdy zapadnie nowa decyzja dotycząca konwencji.
   wystąpienia do dzisiaj, przyszłych rekordów nie tworzymy. Idempotencja przez unikalny indeks
   (`RecurringRuleId`, `OccurrenceDate`) – konflikt oznacza „już zrobione”. `RecurringMode`: `Auto` (Completed),
   `Confirm` (Pending), `Planned`. Reguła z dodanymi rekordami: w edytorze „Next record” (dziś lub później) zamiast
-  startu – klient przelicza start (`RecurrenceSchedule.StartFor`), serwer zostawia `NextIndex` (numery rat bez zmian),
-  dodane rekordy zostają; `RecurringRule.CheckMove` odrzuca datę przed dziś lub ≤ ostatniego dodanego.
+  startu – start = wybrana data, a przy „N times” start cofnięty o `NextIndex` wystąpień, żeby numery rat zostały
+  (`RecurrenceSchedule.StartFor`/`MovedIndex`); dodane rekordy zostają; `RecurringRule.CheckMove` odrzuca datę przed
+  dziś lub ≤ `OccurrenceDate` ostatniego dodanego rekordu.
 - **Zwroty:** przychód z kategorią wydatku = zwrot tej kategorii (domena dopuszcza, wydatek z kategorią przychodu
   nie). Statystyki, budżety, średnia w prognozie, podsumowanie listy i filtr `type` liczą go jako ujemny wydatek
   (filtr `Expense` obejmuje zwroty, `Income` ich nie obejmuje); wydatek netto może wyjść ujemny. Saldo konta bez zmian.

@@ -67,8 +67,8 @@ public sealed class RepeatModel
         int first;
         if (existing is not null)
         {
-            // Like the server: a new start keeps the next occurrence's number and moves its date.
-            first = start != existing.Schedule.StartDate ? existing.NextIndex : schedule.FirstIndexOnOrAfter(existing.NextDate ?? today);
+            // Like the server: a new start moves the next occurrence there.
+            first = start != existing.Schedule.StartDate ? schedule.MovedIndex(existing.NextIndex) : schedule.FirstIndexOnOrAfter(existing.NextDate ?? today);
             yield return Plural(
                 existing.RecordCount,
                 "{0} record was already added; when saving you choose whether it changes too.",
@@ -93,7 +93,7 @@ public sealed class RepeatModel
             (date <= today ? past : next).Add(date);
         }
 
-        if (past.Count > 0 && existing is null)
+        if (past.Count > 0 && existing is not { IsPaused: true })
         {
             yield return past.Count == 1
                 ? Tr("Adds 1 past record right away ({0}), as {1}.", Day(past[0]), status)
