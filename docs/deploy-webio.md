@@ -26,12 +26,14 @@ Sekrety (hasło WebDeploy, connection string) są tylko w panelu Webio i w pliku
 
 ## Publikacja
 
-W katalogu repo (hasło WebDeploy tylko interaktywnie):
+W katalogu repo:
 
 ```powershell
-$p = Read-Host "Haslo WebDeploy"
-dotnet publish src/BM2.Server -p:PublishProfile=Webio -p:Password=$p
+.\deploy.ps1
 ```
+
+Skrypt pyta o hasło WebDeploy (nigdzie go nie zapisuje), buduje i publikuje bieżący stan katalogu, pokazuje wysłane
+pliki i sprawdza stronę. `ERROR_USER_UNAUTHORIZED` = złe hasło (`userPWD` z `*.publishsettings`, nie hasło do panelu).
 
 Alternatywa: import `*.publishsettings` w Riderze/VS i Publish. Ostrzeżenie NETSDK1198 dla `BM2.Client` jest nieszkodliwe.
 
@@ -40,14 +42,9 @@ Alternatywa: import `*.publishsettings` w Riderze/VS i Publish. Ostrzeżenie NET
 1. Sprawdź nowe migracje od poprzedniego wdrożenia (`git diff --name-status <poprzedni> HEAD -- src/BM2.Server/Data/Migrations`)
    pod kątem MSSQL 2012: bez `Sql(...)` ze składnią 2016+, JSON, `ALTER DATABASE`. Indeksy filtrowane są OK.
 2. Backup bazy w panelu Webio – migracja wykona się sama przy pierwszym starcie po publikacji.
-3. Publikacja z logiem pokazującym, czy pliki poszły (bez tego trudno odróżnić sam build od wdrożenia):
-
-   ```powershell
-   dotnet publish src/BM2.Server -p:PublishProfile=Webio -p:Password=$p -tl:off -v:n | Select-String "Adding|Updating|Deleting|Publish Succeeded|error"
-   ```
-
-4. Smoke test: `/Account/Login` → 200, `/api/wallets` bez logowania → 401 (500.30 = nieudana migracja lub konfiguracja),
-   potem ręcznie: logowanie, dodanie rekordu, Stats, nowe funkcje. Na telefonie odśwież PWA (service worker).
+3. `.\deploy.ps1` – publikacja i smoke test (`/health`, `/Account/Login` → 200, `/api/wallets` bez logowania → 401;
+   500.30 = nieudana migracja lub konfiguracja).
+4. Ręcznie: logowanie, dodanie rekordu, Stats, nowe funkcje. Na telefonie odśwież PWA (service worker).
 
 ## Schemat bazy
 
