@@ -27,10 +27,9 @@ public class SaveRecordRequestValidatorTests
     }
 
     [Theory]
-    [InlineData("0")]
     [InlineData("-1")]
     [InlineData("1.001")]
-    public void Amount_must_be_positive_with_two_decimals(string amount) =>
+    public void Amount_must_not_be_negative_or_have_more_than_two_decimals(string amount) =>
         ErrorsOf(Expense() with { Amount = decimal.Parse(amount, System.Globalization.CultureInfo.InvariantCulture) })
             .ShouldContain("Amount");
 
@@ -46,7 +45,7 @@ public class SaveRecordRequestValidatorTests
 
     [Fact]
     public void Transfer_amount_is_validated_when_present() =>
-        ErrorsOf(Transfer() with { TransferAmount = 0m }).ShouldContain("TransferAmount");
+        ErrorsOf(Transfer() with { TransferAmount = -1m }).ShouldContain("TransferAmount");
 
     [Fact]
     public void Name_is_limited_to_100_characters() => ErrorsOf(Expense() with { Name = new string('x', 101) }).ShouldContain("Name");

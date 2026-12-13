@@ -68,8 +68,12 @@ public class RecordRulesTests
     public void Expense_requires_category() => Create(Expense() with { CategoryId = null }).Error!.Field.ShouldBe("CategoryId");
 
     [Fact]
-    public void Category_type_must_match_record_type() =>
-        Create(Income() with { CategoryId = Groceries.Id }).Error!.Field.ShouldBe("CategoryId");
+    public void Expense_rejects_an_income_category() =>
+        Create(Expense() with { CategoryId = Salary.Id }).Error!.Field.ShouldBe("CategoryId");
+
+    [Fact]
+    public void Income_with_an_expense_category_is_a_refund() =>
+        Create(Income() with { CategoryId = Groceries.Id }).IsSuccess.ShouldBeTrue();
 
     [Fact]
     public void Category_from_other_wallet_is_not_found() =>
