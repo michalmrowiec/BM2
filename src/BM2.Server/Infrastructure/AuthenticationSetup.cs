@@ -39,6 +39,7 @@ public static class AuthenticationSetup
                 options.Lockout.AllowedForNewUsers = true;
             })
             .AddEntityFrameworkStores<AppDbContext>()
+            .AddUserStore<AppUserStore>()
             .AddSignInManager()
             .AddDefaultTokenProviders();
 

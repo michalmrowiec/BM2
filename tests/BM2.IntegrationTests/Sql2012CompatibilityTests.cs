@@ -45,6 +45,7 @@ public class Sql2012CompatibilityTests(IntegrationFixture fixture) : Integration
         var reloaded = (await userManager.GetPasskeysAsync(stored)).ShouldHaveSingleItem();
         reloaded.Name.ShouldBe("Renamed");
         reloaded.SignCount.ShouldBe(1u);
+        (await userManager.FindByPasskeyIdAsync(credentialId))!.Id.ShouldBe(user.Id);
         (await userManager.RemovePasskeyAsync(stored, credentialId)).Succeeded.ShouldBeTrue();
     }
 }
