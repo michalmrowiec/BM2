@@ -18,6 +18,8 @@ export function afterWebAssemblyStarted() {
     document.addEventListener("input", cleanMoney);
     document.addEventListener("keydown", keepComboboxEnter);
     document.addEventListener("click", slideOnClick, true);
+    document.addEventListener("mousedown", keepFocusOnClear);
+    document.addEventListener("click", clearInput);
     watchMarquees();
     watchKeyboard();
 
@@ -114,6 +116,20 @@ function keepComboboxEnter(event) {
             || (input.getAttribute("role") === "combobox" && input.getAttribute("aria-activedescendant")))) {
         event.preventDefault();
     }
+}
+
+// ClearButton: the press must not blur the field, or the phone keyboard would close and reopen.
+function keepFocusOnClear(event) {
+    if (event.target instanceof Element && event.target.closest("[data-clear-input]")) event.preventDefault();
+}
+
+// Deletes like the user would, so Blazor gets the native input/change events and undo works (setting .value does neither).
+function clearInput(event) {
+    const input = event.target instanceof Element ? event.target.closest("[data-clear-input]")?.previousElementSibling : null;
+    if (!input) return;
+    input.focus();
+    input.select();
+    document.execCommand("delete");
 }
 
 // Amount fields (data-money="<decimals>"): numbers with one "," or "." separator and at most <decimals> places,

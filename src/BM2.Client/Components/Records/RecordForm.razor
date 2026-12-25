@@ -47,13 +47,16 @@
         <label class="field__label" for="record-name">@Tr("Name")</label>
         @* Combobox: arrows move through the suggestions, Enter picks, Escape closes. *@
         @{ var listOpen = _nameFocused && !_suggestionsClosed && NameMatches.Count > 0; }
-        <input id="record-name" class="field__control" value="@_model.Name" placeholder="@Tr("Where or what, e.g. Lidl")" autocomplete="off"
-               maxlength="100" aria-invalid="@(ErrorFor(nameof(FormModel.Name)) is null ? null : "true")"
-               aria-describedby="@(ErrorFor(nameof(FormModel.Name)) is null ? null : "record-name-error")"
-               role="combobox" aria-autocomplete="list" aria-controls="record-name-list" aria-expanded="@(listOpen ? "true" : "false")"
-               aria-activedescendant="@(listOpen && _activeSuggestion >= 0 ? $"record-name-option-{_activeSuggestion}" : null)"
-               @oninput="OnNameInput" @onfocus="() => _nameFocused = true" @onblur="OnNameBlur"
-               @onkeydown="OnNameKeyDown" />
+        <div class="clearable">
+            <input id="record-name" class="field__control" value="@_model.Name" placeholder="@Tr("Where or what, e.g. Lidl")" autocomplete="off"
+                   maxlength="100" aria-invalid="@(ErrorFor(nameof(FormModel.Name)) is null ? null : "true")"
+                   aria-describedby="@(ErrorFor(nameof(FormModel.Name)) is null ? null : "record-name-error")"
+                   role="combobox" aria-autocomplete="list" aria-controls="record-name-list" aria-expanded="@(listOpen ? "true" : "false")"
+                   aria-activedescendant="@(listOpen && _activeSuggestion >= 0 ? $"record-name-option-{_activeSuggestion}" : null)"
+                   @oninput="OnNameInput" @onfocus="() => _nameFocused = true" @onblur="OnNameBlur"
+                   @onkeydown="OnNameKeyDown" />
+            <ClearButton />
+        </div>
         @if (listOpen)
         {
             <ul class="suggestions" id="record-name-list" role="listbox" aria-label="@Tr("Suggestions")">

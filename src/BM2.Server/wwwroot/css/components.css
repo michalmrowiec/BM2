@@ -558,6 +558,23 @@ button.list-row:hover { background: var(--wash); }
     color: var(--negative);
 }
 
+/* Text input with a clear button (ClearButton), shown only when there is text */
+.clearable { position: relative; }
+.clearable .field__control { padding-right: calc(var(--tap) + var(--space-1)); }
+
+.clearable__button {
+    position: absolute;
+    top: 50%;
+    right: 2px;
+    translate: 0 -50%;
+    border-color: transparent;
+    background: transparent;
+    color: var(--ink-muted);
+}
+
+.clearable__button:hover { color: var(--ink); }
+.clearable .field__control:placeholder-shown ~ .clearable__button { display: none; }
+
 .field__select { position: relative; }
 
 /* Choice controls (select, date) are pills like chips; typed fields keep the softer rectangle. */
