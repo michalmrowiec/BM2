@@ -50,10 +50,10 @@
         }
         <a class="chip chip--sm" aria-pressed="@(IsAllTime ? "true" : "false")" href="@AllTimeUrl">@Tr("All time")</a>
     </div>
-    <label class="search-field">
+    <label class="search-field clearable">
         <Icon Name="search" />
-        <span class="sr-only">@Tr("Search records")</span>
-        <input type="search" placeholder="@Tr("Search")" value="@_search" @oninput="OnSearchInput" />
+        <input type="search" aria-label="@Tr("Search records")" placeholder="@Tr("Search")" value="@_search" @oninput="OnSearchInput" />
+        <ClearButton />
     </label>
 </div>
 

@@ -2,9 +2,13 @@
 
 <div class="field">
     <label class="field__label" for="@FieldId">@Label</label>
-    <input @attributes="AdditionalAttributes" id="@FieldId" class="field__control" type="@Type" value="@CurrentValueAsString"
-           @onchange="e => CurrentValueAsString = e.Value?.ToString()"
-           aria-invalid="@AriaInvalid" aria-describedby="@DescribedBy" />
+    <div class="clearable">
+        @* The blank placeholder lets CSS tell an empty field (:placeholder-shown). *@
+        <input placeholder=" " @attributes="AdditionalAttributes" id="@FieldId" class="field__control" type="@Type" value="@CurrentValueAsString"
+               @onchange="e => CurrentValueAsString = e.Value?.ToString()"
+               aria-invalid="@AriaInvalid" aria-describedby="@DescribedBy" />
+        <ClearButton />
+    </div>
     <FieldMessages Error="@ErrorText" Hint="@Hint" ErrorId="@ErrorId" HintId="@HintId" />
 </div>
 

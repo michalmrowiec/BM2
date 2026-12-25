@@ -47,13 +47,16 @@
         <label class="field__label" for="record-name">@Tr("Name")</label>
         @* Combobox: arrows move through the suggestions, Enter picks, Escape closes. *@
         @{ var listOpen = _nameFocused && !_suggestionsClosed && NameMatches.Count > 0; }
-        <input id="record-name" class="field__control" value="@_model.Name" placeholder="@Tr("Where or what, e.g. Lidl")" autocomplete="off"
-               maxlength="100" aria-invalid="@(ErrorFor(nameof(FormModel.Name)) is null ? null : "true")"
-               aria-describedby="@(ErrorFor(nameof(FormModel.Name)) is null ? null : "record-name-error")"
-               role="combobox" aria-autocomplete="list" aria-controls="record-name-list" aria-expanded="@(listOpen ? "true" : "false")"
-               aria-activedescendant="@(listOpen && _activeSuggestion >= 0 ? $"record-name-option-{_activeSuggestion}" : null)"
-               @oninput="OnNameInput" @onfocus="() => _nameFocused = true" @onblur="OnNameBlur"
-               @onkeydown="OnNameKeyDown" />
+        <div class="clearable">
+            <input id="record-name" class="field__control" value="@_model.Name" placeholder="@Tr("Where or what, e.g. Lidl")" autocomplete="off"
+                   maxlength="100" aria-invalid="@(ErrorFor(nameof(FormModel.Name)) is null ? null : "true")"
+                   aria-describedby="@(ErrorFor(nameof(FormModel.Name)) is null ? null : "record-name-error")"
+                   role="combobox" aria-autocomplete="list" aria-controls="record-name-list" aria-expanded="@(listOpen ? "true" : "false")"
+                   aria-activedescendant="@(listOpen && _activeSuggestion >= 0 ? $"record-name-option-{_activeSuggestion}" : null)"
+                   @oninput="OnNameInput" @onfocus="() => _nameFocused = true" @onblur="OnNameBlur"
+                   @onkeydown="OnNameKeyDown" />
+            <ClearButton />
+        </div>
         @if (listOpen)
         {
             <ul class="suggestions" id="record-name-list" role="listbox" aria-label="@Tr("Suggestions")">
@@ -137,9 +140,12 @@
 
         <Sheet Open="_pickCategory" OpenChanged="v => _pickCategory = v" Title="@Tr("Category")">
             @* Enter picks the first match; data-enter-picks keeps it from saving the record. *@
-            <input type="search" class="field__control category-search" form="record-category-search" data-enter-picks placeholder="@Tr("Search categories")"
-                   aria-label="@Tr("Search categories")" autocomplete="off" value="@_categoryTerm"
-                   @oninput="e => _categoryTerm = e.Value?.ToString()" @onkeydown="OnCategorySearchKeyDown" />
+            <div class="clearable category-search">
+                <input type="search" class="field__control" form="record-category-search" data-enter-picks placeholder="@Tr("Search categories")"
+                       aria-label="@Tr("Search categories")" autocomplete="off" value="@_categoryTerm"
+                       @oninput="e => _categoryTerm = e.Value?.ToString()" @onkeydown="OnCategorySearchKeyDown" />
+                <ClearButton />
+            </div>
             <ul class="menu-list category-picker">
                 @foreach (var (id, name) in CategoryMatches)
                 {
