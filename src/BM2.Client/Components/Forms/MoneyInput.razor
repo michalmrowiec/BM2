@@ -11,8 +11,8 @@
             <span class="sr-only">(@CurrencyLabel.Of(Currency))</span>
         }
     </label>
-    <div class="money-input @(Sum is null ? null : "money-input--sum")">
-        <input @ref="_input" @attributes="AdditionalAttributes" id="@FieldId" class="field__control money-input__control num"
+    <div class="money-input clearable @(Sum is null ? null : "money-input--sum")">
+        <input @ref="_input" placeholder=" " @attributes="AdditionalAttributes" id="@FieldId" class="field__control money-input__control num"
                type="text" inputmode="decimal" autocomplete="off" @bind="CurrentValueAsString"
                data-money="@Decimals" data-money-negative="@(AllowNegative ? "" : null)"
                aria-invalid="@AriaInvalid" aria-describedby="@(Sum is null ? DescribedBy : $"{SumId} {DescribedBy}")" />
@@ -20,10 +20,13 @@
         {
             <span class="money-input__sum" id="@SumId">@Sum =</span>
         }
-        @if (Currency is not null)
-        {
-            <span class="money-input__currency" aria-hidden="true">@CurrencyLabel.Of(Currency)</span>
-        }
+        <div class="money-input__trail">
+            <ClearButton />
+            @if (Currency is not null)
+            {
+                <span class="money-input__currency" aria-hidden="true">@CurrencyLabel.Of(Currency)</span>
+            }
+        </div>
     </div>
     <FieldMessages Error="@ErrorText" Hint="@Hint" ErrorId="@ErrorId" HintId="@HintId" />
 </div>

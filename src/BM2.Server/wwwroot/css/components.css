@@ -558,7 +558,7 @@ button.list-row:hover { background: var(--wash); }
     color: var(--negative);
 }
 
-/* Text input with a clear button (ClearButton), shown only when there is text */
+/* Input with a clear button (ClearButton), shown only when there is text */
 .clearable { position: relative; }
 .clearable .field__control { padding-right: calc(var(--tap) + var(--space-1)); }
 
@@ -573,7 +573,8 @@ button.list-row:hover { background: var(--wash); }
 }
 
 .clearable__button:hover { color: var(--ink); }
-.clearable .field__control:placeholder-shown ~ .clearable__button { display: none; }
+.clearable:has(:placeholder-shown) .clearable__button { display: none; }
+.clearable ::-webkit-search-cancel-button { display: none; }
 
 .field__select { position: relative; }
 
@@ -960,14 +961,27 @@ button.list-row:hover { background: var(--wash); }
     align-items: center;
 }
 
-.money-input__control { padding-right: 4.5rem; }
+.money-input .money-input__control { padding-right: 6rem; }
+
+/* Clear button, then the currency */
+.money-input__trail {
+    position: absolute;
+    right: 2px;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+}
+
+.money-input__trail .clearable__button {
+    position: static;
+    translate: none;
+    pointer-events: auto;
+}
 
 .money-input__currency {
-    position: absolute;
-    right: var(--space-4);
+    margin-right: calc(var(--space-4) - 2px);
     color: var(--ink-muted);
     font-weight: 600;
-    pointer-events: none;
 }
 
 /* The arithmetic behind the amount: above the number in the large field, in the label row elsewhere. */
@@ -990,14 +1004,17 @@ button.list-row:hover { background: var(--wash); }
     right: auto;
     bottom: auto;
     left: calc(var(--space-4) + 1px);
-    max-width: calc(100% - 5.5rem);
+    max-width: calc(100% - 7rem);
 }
 
 .money-input:focus-within .money-input__sum { visibility: hidden; }
 
-/* Side-by-side fields have no room next to their label. */
+/* Side-by-side fields have no room next to their label, and the clear button takes the currency's place while editing. */
 @container money (max-width: 16rem) {
     .money-input__sum { display: none; }
+    .money-input .money-input__control { padding-right: 3.5rem; }
+    .money-input:not(:focus-within) .clearable__button { display: none; }
+    .money-input:focus-within:not(:has(:placeholder-shown)) .money-input__currency { display: none; }
 }
 
 .field--large .money-input__control { transition: border-color var(--dur) var(--ease), padding var(--dur) var(--ease); }
@@ -1499,6 +1516,7 @@ button.account-card {
 .search-field input {
     flex: 1;
     min-width: 0;
+    padding: 0 var(--space-6) 0 0;
     border: 0;
     outline: none;
     background: transparent;

@@ -125,7 +125,7 @@ function keepFocusOnClear(event) {
 
 // Deletes like the user would, so Blazor gets the native input/change events and undo works (setting .value does neither).
 function clearInput(event) {
-    const input = event.target instanceof Element ? event.target.closest("[data-clear-input]")?.previousElementSibling : null;
+    const input = event.target instanceof Element ? event.target.closest("[data-clear-input]")?.closest(".clearable").querySelector("input") : null;
     if (!input) return;
     input.focus();
     input.select();
