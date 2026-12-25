@@ -572,7 +572,8 @@ button.list-row:hover { background: var(--wash); }
     color: var(--ink-muted);
 }
 
-.clearable__button:hover { color: var(--ink); }
+/* No round .icon-button hover: it would cover the field border. */
+.clearable__button:hover { background: transparent; color: var(--ink); }
 .clearable:has(:placeholder-shown) .clearable__button { display: none; }
 .clearable ::-webkit-search-cancel-button { display: none; }
 
